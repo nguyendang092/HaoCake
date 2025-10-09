@@ -2,21 +2,42 @@ import React from "react";
 
 export default function About() {
   return (
-    <section id="about" className="bg-white py-16">
-      <div className="container mx-auto px-4 text-center">
-        <h2 className="text-3xl font-semibold text-brand-deep mb-4">
-          <span className="text-5xl font-haocake text-pink-600 font-bold drop-shadow-lg tracking-wider inline-block">
+    <section
+      id="about"
+      className="py-16 bg-gradient-to-br from-white via-pink-50 to-yellow-50"
+    >
+      <div className="container mx-auto px-4 flex justify-center">
+        <div
+          className="max-w-xl w-full rounded-2xl shadow-2xl border-4 border-transparent bg-white/90 relative"
+          style={{
+            borderImage: "linear-gradient(90deg, #f472b6 0%, #fcd34d 100%) 1",
+          }}
+        >
+          <div className="absolute -top-10 left-1/2 -translate-x-1/2">
+            <span
+              className="text-6xl drop-shadow-lg animate-bounce"
+              role="img"
+              aria-label="cake"
+            >
+              🎂
+            </span>
+          </div>
+          <h2 className="text-3xl font-haocake text-pink-600 font-bold text-center mt-12 mb-4 tracking-wider">
             Hảo Cake
-          </span>
-        </h2>
-        <p className="max-w-2xl mx-auto text-gray-700">
-          Chúng tôi tin rằng mỗi chiếc bánh là một câu chuyện, một khoảnh khắc
-          ngọt ngào trong cuộc sống. Tại{" "}
-          <span className="font-haocake text-pink-600 font-bold">Hảo Cake</span>
-          , chúng tôi không chỉ tạo ra những chiếc bánh ngon mà còn mang đến
-          trải nghiệm ấm áp và tràn đầy yêu thương. Hãy để chúng tôi đồng hành
-          cùng bạn trong những dịp đặc biệt và những khoảnh khắc thường ngày.
-        </p>
+          </h2>
+          <p className="text-lg text-gray-700 text-center px-4 pb-4">
+            <span className="font-semibold text-pink-500">
+              🍰 Bánh ngon chuẩn gu – Yêu thương trao đủ!
+            </span>
+            <br />
+            Mỗi chiếc bánh là một khoảnh khắc ngọt ngào, mang đến niềm vui và sự
+            kết nối.
+            <br />
+            <span className="text-blue-500 font-bold">
+              🌸 Đặt bánh trọn tình thân, yêu thương thêm ngàn lần!
+            </span>
+          </p>
+        </div>
       </div>
     </section>
   );
