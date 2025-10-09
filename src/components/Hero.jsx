@@ -21,6 +21,8 @@ export default function Hero() {
         </h1>
         <p className="text-gray-700 mb-6">
           Bánh ngon mỗi ngày, giao tận nơi. Thiết kế bắt mắt, phù hợp mọi dịp.
+          <br /> Hãy để những chiếc bánh đồng hành cùng bạn trong những khoảnh
+          khắc ngọt ngào của cuộc sống.
         </p>
         <div className="flex gap-4">
           <a

@@ -12,7 +12,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   return (
     <nav className="fixed w-full z-30 bg-white/70 backdrop-blur-md shadow-sm">
-      <div className="container mx-auto px-4 py-2 flex items-center justify-between">
+      <div className="container mx-auto px-4 py-5 flex items-center justify-between">
         {/* Logo & Brand */}
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-brand-blue flex items-center justify-center text-white font-bold text-lg shadow-md">
@@ -22,26 +22,10 @@ export default function Navbar() {
             Hảo Cake
           </span>
         </div>
-        {/* Desktop Menu */}
-        <ul className="hidden md:flex gap-2 items-center text-base font-medium">
-          {navLinks.map((link, idx) => (
-            <li key={link.href} className="relative group">
-              <a
-                href={link.href}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl  shadow-sm border border-transparent relative font-semibold tracking-wide transition-all duration-400 ease-in-out  hover:text-pink-600 hover:scale-[1.04] active:bg-pink-200 active:text-pink-700 active:scale-90"
-              >
-                {/* Icon cho từng mục nếu muốn */}
-                {/* <span className=\"text-pink-400\">{icon}</span> */}
-                {link.label}
-                <span className="absolute left-2 bottom-1 w-0 h-0.5 bg-pink-200 rounded-full transition-all duration-500 ease-in-out group-hover:w-5/6" />
-              </a>
-            </li>
-          ))}
-        </ul>
         {/* Desktop Contact Button */}
         <a
           href="#contact"
-          className="hidden md:inline-block bg-pink-600 text-white px-5 py-2 rounded-full text-base font-semibold shadow hover:bg-pink-700 transition-colors"
+          className="hidden md:inline-block bg-pink-600 text-white px-5 rounded-full text-base font-semibold shadow hover:bg-pink-700 transition-colors"
         >
           Liên hệ
         </a>
@@ -68,38 +52,19 @@ export default function Navbar() {
         </button>
         {/* Mobile Menu Overlay */}
         {open && (
-          <div className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm flex justify-end">
+          <div className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm flex-1 justify-end">
             <div className="w-64 bg-white h-full shadow-lg p-6 flex flex-col gap-6 animate-slide-in">
-              <div className="flex justify-between items-center mb-4">
-                <span className="font-haocake text-pink-600 text-2xl font-normal tracking-wide">
+              <div className="flex flex-col items-center justify-center mb-4 gap-2">
+                <span className="font-haocake text-pink-600 text-2xl font-normal tracking-wide text-center">
                   Hảo Cake
                 </span>
-                <button
-                  className="p-2 rounded-full bg-pink-100 text-pink-600"
-                  aria-label="Đóng menu"
-                  onClick={() => setOpen(false)}
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    viewBox="0 0 24 24"
-                  >
-                    <line x1="6" y1="6" x2="18" y2="18" />
-                    <line x1="6" y1="18" x2="18" y2="6" />
-                  </svg>
-                </button>
               </div>
-              <ul className="flex flex-col gap-2 text-lg font-medium">
+              <ul className="flex flex-col gap-0.5 text-lg font-medium">
                 {navLinks.map((link, idx) => (
                   <li key={link.href} className="group">
                     <a
                       href={link.href}
-                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/90 shadow border border-transparent relative font-semibold tracking-wide transition-all duration-400 ease-in-out hover:bg-pink-100 hover:text-pink-600 hover:scale-[1.04] active:bg-pink-200 active:text-pink-700 active:scale-90"
+                      className="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/95 shadow border border-transparent relative font-semibold tracking-wide transition-all duration-400 ease-in-out hover:bg-pink-100 hover:text-pink-600 hover:scale-[1.04] active:bg-pink-200 active:text-pink-700 active:scale-90"
                       onClick={() => setOpen(false)}
                     >
                       {/* <span className=\"text-pink-400\">{icon}</span> */}
@@ -116,6 +81,25 @@ export default function Navbar() {
               >
                 Liên hệ
               </a>
+              <button
+                className="mt-6 p-2 rounded-full bg-pink-100 text-pink-600 mx-auto"
+                aria-label="Đóng menu"
+                onClick={() => setOpen(false)}
+              >
+                <svg
+                  width="28"
+                  height="28"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  viewBox="0 0 24 24"
+                >
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="6" y1="18" x2="18" y2="6" />
+                </svg>
+              </button>
             </div>
             {/* Click outside to close */}
             <div className="flex-1" onClick={() => setOpen(false)} />
