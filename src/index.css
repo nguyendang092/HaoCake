@@ -10,3 +10,9 @@
 
 html, body, #root { height: 100%; }
 body { font-family: theme('fontFamily.poppins'); }
+@font-face {
+  font-family: 'MyFont';
+  src: url('./assets/fonts/TDF_cut-putroe-navisha-kyokm3.otf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}

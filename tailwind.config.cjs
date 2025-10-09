@@ -10,7 +10,7 @@ module.exports = {
       },
       fontFamily: {
         poppins: ["Poppins", "sans-serif"],
-        dancing: ['"Dancing Script"', "cursive"],
+        haocake: ["MyFont", "sans-serif"],
       },
     },
   },
