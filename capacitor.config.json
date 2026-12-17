@@ -1,0 +1,7 @@
+{
+  "appId": "com.haocake.app",
+  "appName": "Hảo Cake",
+  "webDir": "dist-app",
+  "android": { "backgroundColor": "#eaf3ff" },
+  "ios": { "backgroundColor": "#eaf3ff", "contentInset": "never" }
+}

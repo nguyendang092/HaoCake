@@ -22,3 +22,9 @@ yarn-error.log*
 # Editor
 .vscode/
 .idea/
+# Capacitor
+/dist-app
+
+# Khoá bí mật của Edge Function (Telegram, Resend)
+supabase/functions/**/.env
+supabase/.temp/
