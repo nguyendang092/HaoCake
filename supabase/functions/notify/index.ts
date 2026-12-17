@@ -266,7 +266,7 @@ const shopReplyTo = () => env("NOTIFY_EMAIL_TO").split(",")[0]?.trim() || undefi
 /* =====================================================================
    XỬ LÝ
    ===================================================================== */
-Deno.serve(async (req) => {
+Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ ok: false, error: "POST only" }, 405);
 
