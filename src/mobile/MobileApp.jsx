@@ -1,10 +1,20 @@
 import React, { useEffect, useState } from "react";
 import { Icon, Logo, CupcakeMark, Rating, Img, Doodle, Loader, vnd } from "../shared/ui";
 import { QtyControl, Totals, EmptyCart } from "../shared/commerce";
-import { PRODUCTS, CART, DISCOUNT, IMG, SHOP, galleryOf } from "../shared/data";
+import { PRODUCTS, IMG, SHOP, galleryOf } from "../shared/data";
 import { validateLogin, validateRegister, validEmail } from "../shared/auth";
 import { account, useAccount } from "../shared/account";
+import { useSettings, isSized } from "../shared/orders";
 import { Link, go, replace } from "../router";
+import CheckoutPage from "../web/CheckoutPage";
+import OrderPage, { LookupPage } from "../web/OrderPage";
+import AccountPage from "../web/AccountPage";
+import CategoryPage from "../web/CategoryPage";
+import CustomOrderPage from "../web/CustomOrderPage";
+import ContactPage from "../web/ContactPage";
+import AboutPage from "../web/AboutPage";
+import { PrivacyPage, DeleteAccountPage } from "../web/PolicyPage";
+import { normCode } from "../shared/orders";
 
 /* ---------- Khung máy: màn hẹp thì chiếm cả màn, màn rộng thì vẽ khung điện thoại ---------- */
 function StatusBar() {
@@ -20,7 +30,7 @@ function StatusBar() {
 }
 
 function TabBar({ active, count }) {
-  const tabs = [["home", "Trang chủ", "/app"], ["grid", "Danh mục", "/app"], ["cart", "Giỏ hàng", "/app/gio-hang"], ["user", "Tài khoản", "/app/dang-nhap"]];
+  const tabs = [["home", "Trang chủ", "/app"], ["grid", "Danh mục", "/app/danh-muc"], ["cart", "Giỏ hàng", "/app/gio-hang"], ["user", "Tài khoản", "/app/tai-khoan"]];
   return (
     <nav className="shrink-0 bg-white/95 backdrop-blur border-t border-[var(--hc-line)] grid grid-cols-4 pt-1.5 safe-b-tab">
       {tabs.map(([ic, t, to], i) => (
@@ -38,41 +48,68 @@ function TabBar({ active, count }) {
 
 const Scroll = ({ children, className = "" }) => <div className={"flex-1 overflow-y-auto no-scrollbar " + className}>{children}</div>;
 
-const BackBtn = ({ to = "/app" }) => (
-  <Link to={to} className="w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-ink)]" aria-label="Quay lại"><Icon name="left" size={22} /></Link>
+// Quay lại màn trước; mở thẳng (không có màn trước) thì về trang chủ
+export const goBack = () => (history.length > 1 ? history.back() : go("/app"));
+const BackBtn = ({ onClick = goBack }) => (
+  <button type="button" onClick={onClick} className="w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-ink)]" aria-label="Quay lại"><Icon name="left" size={22} /></button>
 );
+
+/* Màn dùng chung trang của web (thanh toán, đơn hàng, danh mục…): đầu màn có nút quay lại, dưới có thanh tab */
+function WebScreen({ title, tab = -1, count, onBack, children }) {
+  return (
+    <>
+      <div className="px-2 h-14 flex items-center gap-1 shrink-0">
+        <BackBtn onClick={onBack} />
+        <h1 className="text-[18px] font-bold text-[var(--hc-ink)] truncate">{title}</h1>
+      </div>
+      <Scroll className="pb-8 app-web">{children}</Scroll>
+      {tab >= 0 && <TabBar active={tab} count={count} />}
+    </>
+  );
+}
+
+// Kích thước mặc định khi bấm nhanh dấu + (giống web): cỡ nhỏ nhất, cộng phụ phí nếu có
+export function sizedItem(p, s, label) {
+  if (!isSized(p) || !s.size_options.length) return { item: p, size: "Tiêu chuẩn" };
+  const o = s.size_options.find((x) => x.label === label) || s.size_options[0];
+  return { item: { ...p, price: p.price + (Number(o.extra) || 0) }, size: o.label };
+}
 
 /* ---------- Các màn ---------- */
 function HomeScreen({ onAdd, count }) {
+  const me = useAccount();
+  const featured = PRODUCTS.filter((p) => p.featured);
+  const list = (featured.length ? featured : PRODUCTS).slice(0, 8);
+  const quick = [["grid", "Danh mục", "/app/danh-muc"], ["image", "Theo mẫu", "/app/dat-banh"], ["receipt", "Đơn hàng", me.user ? "/app/tai-khoan" : "/app/tra-cuu-don"], ["user", "Tài khoản", "/app/tai-khoan"]];
   return (
     <>
       <div className="px-4 h-14 flex items-center justify-between shrink-0">
         <Logo size="sm" tagline={false} />
-        <button className="w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-primary)]" aria-label="Thông báo"><Icon name="bell" size={22} /></button>
+        <a href={"tel:" + SHOP.tel} className="w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-primary)]" aria-label={"Gọi tiệm " + SHOP.phone}><Icon name="phone" size={22} /></a>
       </div>
       <Scroll className="px-4 pb-5">
         <div className="relative rounded-3xl bg-white/85 border border-white p-5 overflow-hidden min-h-[168px]">
           <div className="relative z-10 w-[54%]">
             <div className="font-logo text-[28px] leading-none whitespace-nowrap text-[var(--hc-ink)]">Hảo Cake</div>
             <div className="font-script text-[19px] leading-tight mt-2 text-[var(--hc-ink)]">Ngọt ngào từng khoảnh khắc</div>
-            <Link to="/app/san-pham/1" className="btn btn-primary btn-sm mt-4">Đặt bánh ngay <Icon name="right" size={14} /></Link>
+            <Link to="/app/danh-muc" className="btn btn-primary btn-sm mt-4">Đặt bánh ngay <Icon name="right" size={14} /></Link>
           </div>
           <Img src={IMG.hero} alt="" className="absolute right-0 top-0 h-full w-[46%] [mask-image:linear-gradient(to_right,transparent,black_30%)]" />
         </div>
         <div className="grid grid-cols-4 gap-2 mt-5">
-          {[["grid", "Danh mục"], ["gift", "Ưu đãi"], ["receipt", "Đơn hàng"], ["user", "Tài khoản"]].map(([ic, t]) => (
-            <button key={t} className="flex flex-col items-center gap-1.5 text-[12px] font-medium text-[var(--hc-ink)]">
+          {quick.map(([ic, t, to]) => (
+            <Link key={t} to={to} className="flex flex-col items-center gap-1.5 text-[12px] font-medium text-[var(--hc-ink)]">
               <span className="w-14 h-14 rounded-2xl bg-white border border-[var(--hc-line)] grid place-items-center text-[var(--hc-primary)]"><Icon name={ic} size={23} /></span>
               {t}
-            </button>
+            </Link>
           ))}
         </div>
         <div className="flex items-center justify-between mt-6 mb-3">
           <h2 className="text-[17px] font-bold text-[var(--hc-ink)]">Bánh nổi bật</h2>
-          <button className="h-9 text-[14px] font-semibold text-[var(--hc-primary)]">Xem tất cả</button>
+          <Link to="/app/danh-muc" className="h-9 inline-flex items-center text-[14px] font-semibold text-[var(--hc-primary)]">Xem tất cả</Link>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {PRODUCTS.filter((p) => p.featured).map((p) => (
+          {list.map((p) => (
             <div key={p.id} className="tile rounded-2xl p-2">
               <Link to={"/app/san-pham/" + p.id} className="block">
                 <Img src={p.img} alt={p.name} className="w-full aspect-square rounded-xl" />
@@ -92,17 +129,30 @@ function HomeScreen({ onAdd, count }) {
 }
 
 function DetailScreen({ id, onAdd, count }) {
-  const p = PRODUCTS.find((x) => x.id === id) || PRODUCTS[0];
-  const gallery = galleryOf(p).slice(0, 5);
+  const s = useSettings();
+  const p = PRODUCTS.find((x) => x.id === id);
   const [shot, setShot] = useState(0);
-  const [size, setSize] = useState("12cm");
+  const [size, setSize] = useState("");
   const [qty, setQty] = useState(1);
+  if (!p)
+    return (
+      <WebScreen title="Không tìm thấy bánh" tab={0} count={count}>
+        <div className="px-6 pt-10 text-center">
+          <span className="w-16 h-16 mx-auto rounded-2xl bg-white/80 grid place-items-center text-[var(--hc-primary)]"><Icon name="box" size={30} /></span>
+          <p className="text-[15px] mt-4">Bánh này không còn bán hoặc đã đổi tên.</p>
+          <Link to="/app/danh-muc" className="btn btn-primary mt-5">Xem các mẫu bánh</Link>
+        </div>
+      </WebScreen>
+    );
+  const gallery = galleryOf(p).slice(0, 5);
+  const sized = isSized(p) && s.size_options.length > 0;
+  const pick = sizedItem(p, s, size);
+  const add = () => onAdd(pick.item, pick.size, qty);
   return (
     <>
       <div className="px-2 h-14 flex items-center justify-between shrink-0">
         <BackBtn />
         <div className="flex">
-          <button className="w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-ink)]" aria-label="Yêu thích"><Icon name="heart" size={21} /></button>
           <Link to="/app/gio-hang" className="relative w-11 h-11 grid place-items-center rounded-xl text-[var(--hc-ink)]" aria-label={"Giỏ hàng, " + count + " sản phẩm"}>
             <Icon name="cart" size={21} />
             {count > 0 && <span className="absolute top-1.5 right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[var(--hc-danger)] text-white text-[11px] font-bold grid place-items-center">{count}</span>}
@@ -127,13 +177,24 @@ function DetailScreen({ id, onAdd, count }) {
           </div>
           <Rating value={p.rating} count={p.reviews} className="mt-1.5" />
           <div className="flex items-baseline gap-2 mt-2">
-            <span className="price text-[22px]">{vnd(p.price)}</span>
-            {p.old && <span className="text-[14px] line-through text-[var(--hc-muted)] tabular-nums">{vnd(p.old)}</span>}
+            <span className="price text-[22px]">{vnd(pick.item.price)}</span>
+            {p.old && pick.item.price === p.price && <span className="text-[14px] line-through text-[var(--hc-muted)] tabular-nums">{vnd(p.old)}</span>}
           </div>
-          <p className="text-[14px] mt-2 leading-relaxed">Bánh kem hảo hạng, mềm mịn, thơm ngon, phù hợp cho mọi dịp đặc biệt.</p>
-          <div className="flex gap-2 mt-4" role="radiogroup" aria-label="Kích thước">
-            {["12cm", "16cm", "20cm"].map((s) => <button key={s} role="radio" aria-checked={s === size} onClick={() => setSize(s)} className={"chip flex-1 h-11 " + (s === size ? "chip-on" : "")}>{s}</button>)}
-          </div>
+          {p.desc && <p className="text-[14px] mt-2 leading-relaxed">{p.desc}</p>}
+          {sized && (
+            <div className="grid grid-cols-3 gap-2 mt-4" role="radiogroup" aria-label="Kích thước">
+              {s.size_options.map((o) => {
+                const on = o.label === pick.size;
+                return (
+                  <button key={o.label} role="radio" aria-checked={on} onClick={() => setSize(o.label)}
+                    className={"rounded-xl border py-2 px-1 text-center " + (on ? "border-[var(--hc-primary)] bg-[var(--hc-primary-soft)]" : "border-[var(--hc-line)] bg-white")}>
+                    <div className={"text-[14px] font-semibold " + (on ? "text-[var(--hc-primary)]" : "text-[var(--hc-ink)]")}>{o.label}</div>
+                    {o.people && <div className="text-[12px]">{o.people}</div>}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div className="flex items-center justify-between mt-4">
             <span className="text-[14px] font-semibold text-[var(--hc-ink)]">Số lượng</span>
             <div className="tile rounded-xl px-1"><QtyControl value={qty} onChange={setQty} /></div>
@@ -141,8 +202,8 @@ function DetailScreen({ id, onAdd, count }) {
         </div>
       </Scroll>
       <div className="shrink-0 px-4 pt-3 safe-b-bar bg-white/95 border-t border-[var(--hc-line)] grid grid-cols-2 gap-2">
-        <button className="btn btn-outline h-12 px-3" onClick={() => onAdd(p, size, qty)}><Icon name="cart" size={18} /> Thêm vào giỏ</button>
-        <button className="btn btn-primary h-12 px-3" onClick={() => { onAdd(p, size, qty); go("/app/gio-hang"); }}>Đặt ngay</button>
+        <button className="btn btn-outline h-12 px-3" onClick={add}><Icon name="cart" size={18} /> Thêm vào giỏ</button>
+        <button className="btn btn-primary h-12 px-3" onClick={() => { add(); go("/app/gio-hang"); }}>Đặt ngay</button>
       </div>
     </>
   );
@@ -169,7 +230,7 @@ function CartScreen({ cart, setCart, count }) {
                     <div className="flex items-start justify-between gap-1">
                       <div className="min-w-0">
                         <div className="text-[14px] font-semibold text-[var(--hc-ink)] truncate">{it.name}</div>
-                        <div className="text-[13px] text-[var(--hc-muted)]">{it.size}</div>
+                        {it.size !== "Tiêu chuẩn" && <div className="text-[13px] text-[var(--hc-muted)]">{it.size}</div>}
                       </div>
                       <button onClick={() => setCart((c) => c.filter((_, j) => j !== i))} className="w-9 h-9 -mr-1 -mt-1 grid place-items-center rounded-lg text-[var(--hc-muted)]" aria-label={"Xoá " + it.name}><Icon name="trash" size={17} /></button>
                     </div>
@@ -181,44 +242,15 @@ function CartScreen({ cart, setCart, count }) {
                 </div>
               ))}
             </div>
-            <div className="tile rounded-2xl p-4 mt-4"><Totals subtotal={subtotal} discount={DISCOUNT} big={false} /></div>
-            <button className="btn btn-primary w-full h-12 mt-4" onClick={() => { setCart([]); go("/app/thanh-cong"); }}>
+            <div className="tile rounded-2xl p-4 mt-4"><Totals subtotal={subtotal} big={false} /></div>
+            <p className="text-[13px] text-[var(--hc-muted)] mt-2 px-1">Phí giao bánh, nến và bộ dao dĩa tính ở bước thanh toán.</p>
+            <Link to="/app/thanh-toan" className="btn btn-primary w-full h-12 mt-4">
               Tiến hành thanh toán <Icon name="right" size={18} />
-            </button>
+            </Link>
           </>
         )}
       </Scroll>
       <TabBar active={2} count={count} />
-    </>
-  );
-}
-
-function SuccessScreen() {
-  return (
-    <>
-      <div className="px-2 h-14 flex items-center shrink-0"><BackBtn /></div>
-      <div className="flex-1 px-6 flex flex-col items-center text-center overflow-y-auto no-scrollbar safe-b-page">
-        <div className="relative mt-8">
-          <span className="absolute inset-0 rounded-full bg-[var(--hc-primary)] opacity-15 scale-[1.45]" />
-          <span className="relative w-24 h-24 rounded-full bg-[var(--hc-primary)] text-white grid place-items-center shadow-[0_12px_24px_-10px_rgba(21,91,196,.9)]">
-            <Icon name="check" size={46} strokeWidth={2.6} />
-          </span>
-        </div>
-        <h1 className="text-[23px] font-bold text-[var(--hc-ink)] mt-10">Đặt hàng thành công!</h1>
-        <p className="text-[15px] mt-2">Cảm ơn bạn đã đặt bánh tại Hảo Cake! Bánh sẽ tới trong khoảng 1–2 giờ.</p>
-        <div className="tile rounded-2xl w-full py-3.5 mt-6">
-          <div className="text-[13px] text-[var(--hc-muted)]">Mã đơn hàng</div>
-          <div className="text-[18px] font-bold text-[var(--hc-ink)] tabular-nums mt-0.5">#HC20261201</div>
-        </div>
-        <div className="w-full grid gap-2 mt-6">
-          <button className="btn btn-primary w-full h-12">Xem đơn hàng</button>
-          <Link to="/app" className="btn btn-outline w-full h-12">Tiếp tục mua sắm</Link>
-        </div>
-        <div className="mt-auto pt-6 relative">
-          <Icon name="gift" size={72} strokeWidth={1.4} className="text-[var(--hc-primary)]" />
-          <Doodle className="absolute -right-8 top-4 text-[var(--hc-primary)] opacity-50" size={22} />
-        </div>
-      </div>
     </>
   );
 }
@@ -275,33 +307,7 @@ function MResult({ icon = "check", script, title, children, actions }) {
   );
 }
 
-/* Đã đăng nhập: tab Tài khoản */
-function MAccount({ user }) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <>
-      <div className="px-2 h-14 flex items-center shrink-0"><BackBtn /></div>
-      <div className="flex-1 px-5 overflow-y-auto no-scrollbar safe-b-page auth-swap">
-        <div className="glass rounded-3xl p-5 flex items-center gap-4">
-          <span className="w-14 h-14 rounded-full bg-[var(--hc-primary)] text-white grid place-items-center text-[22px] font-bold shrink-0" aria-hidden="true">{(user.name || "?").trim().charAt(0).toUpperCase()}</span>
-          <div className="min-w-0">
-            <div className="font-script text-[20px] text-[var(--hc-primary)] leading-none">Xin chào!</div>
-            <h1 className="text-[18px] font-bold text-[var(--hc-ink)] mt-1 truncate">{user.name}</h1>
-            <p className="text-[13px] text-[var(--hc-muted)] truncate">{user.email}</p>
-          </div>
-        </div>
-        <dl className="glass rounded-3xl mt-3 divide-y divide-[var(--hc-line)] text-[14px]">
-          <div className="flex justify-between gap-3 px-5 py-3.5"><dt className="text-[var(--hc-muted)]">Số điện thoại</dt><dd className="font-medium text-[var(--hc-ink)] tabular-nums">{user.phone || "Chưa có"}</dd></div>
-          <div className="flex justify-between gap-3 px-5 py-3.5"><dt className="text-[var(--hc-muted)]">Email</dt><dd className="font-medium text-[var(--hc-ink)] truncate">{user.email}</dd></div>
-        </dl>
-        <Link to="/app" className="btn btn-primary w-full h-12 mt-6">Chọn bánh <Icon name="right" size={18} /></Link>
-        <button type="button" disabled={busy} aria-busy={busy} onClick={async () => { setBusy(true); await account.signOut(); setBusy(false); }} className="btn btn-ghost w-full h-12 mt-2"><Icon name="logout" size={18} /><span>Đăng xuất</span></button>
-      </div>
-    </>
-  );
-}
-
-function AuthScreen({ initial }) {
+function AuthScreen({ initial, count }) {
   const me = useAccount();
   const [mode, setMode] = useState(initial);
   const [f, setF] = useState({ id: "", password: "", name: "", phone: "", email: "", newPassword: "", agree: false });
@@ -311,7 +317,7 @@ function AuthScreen({ initial }) {
   const [done, setDone] = useState(null); // login | register | confirm
   const c = AUTH[mode];
   const set = (k, ek = k) => (v) => { setF((s) => ({ ...s, [k]: v })); if (errors[ek]) setErrors((e) => ({ ...e, [ek]: undefined })); setNote(null); };
-  const switchMode = (m) => { if (m === mode) return; setMode(m); setErrors({}); setNote(null); setDone(null); replace(m === "login" ? "/app/dang-nhap" : "/app/dang-ky"); };
+  const switchMode = (m) => { if (m === mode) return; setMode(m); setErrors({}); setNote(null); setDone(null); if (/dang-(nhap|ky)/.test(location.hash)) replace(m === "login" ? "/app/dang-nhap" : "/app/dang-ky"); };
   useEffect(() => { if (initial !== mode) { setMode(initial); setErrors({}); } setDone(null); setNote(null); }, [initial]);
 
   const submit = async (e) => {
@@ -351,7 +357,10 @@ function AuthScreen({ initial }) {
     return (
       <MResult script={done === "login" ? "Xin chào" + (me.user ? ", " + me.user.name.trim().split(/\s+/).pop() : "") + "!" : "Chào mừng thành viên mới!"}
         title={done === "login" ? "Đăng nhập thành công" : "Tạo tài khoản thành công"}
-        actions={<Link to="/app" className="btn btn-primary w-full h-12">Bắt đầu chọn bánh <Icon name="right" size={18} /></Link>}>
+        actions={<>
+          <button type="button" onClick={goBack} className="btn btn-primary w-full h-12">Tiếp tục <Icon name="right" size={18} /></button>
+          <button type="button" onClick={() => setDone(null)} className="btn btn-ghost w-full h-12">Xem tài khoản</button>
+        </>}>
         {done === "login" ? "Giỏ hàng và thông tin giao bánh đã sẵn sàng." : "Từ giờ đặt bánh không phải nhập lại tên và số điện thoại."}
       </MResult>
     );
@@ -363,10 +372,10 @@ function AuthScreen({ initial }) {
           <button type="button" onClick={() => switchMode("login")} className="btn btn-primary w-full h-12">Đã kích hoạt, đăng nhập</button>
           <button type="button" onClick={resend} disabled={busy} aria-busy={busy} className="btn btn-ghost w-full h-12"><span>Gửi lại email</span></button>
         </>}>
-        Tiệm đã gửi link kích hoạt tới <strong className="font-semibold text-[var(--hc-ink)] break-all">{f.email.trim()}</strong>. Bấm link trong email là tài khoản dùng được ngay.
+        Tiệm đã gửi link kích hoạt tới <strong className="font-semibold text-[var(--hc-ink)] break-all">{f.email.trim()}</strong>. Bấm link trong email, rồi quay lại app và đăng nhập.
       </MResult>
     );
-  if (me.user) return <MAccount key={me.user.id} user={me.user} />;
+  if (me.user) return <WebScreen title="Tài khoản" tab={3} count={count}><AccountPage /></WebScreen>;
 
   return (
     <>
@@ -427,7 +436,7 @@ function AuthScreen({ initial }) {
               </MField>
               <label className="flex items-start gap-3 min-h-[44px] py-1 text-[14px]">
                 <input id="m-agree" type="checkbox" checked={f.agree} onChange={(e) => set("agree")(e.target.checked)} {...aria("agree")} className="mt-0.5 w-5 h-5 shrink-0 accent-[#155bc4]" />
-                <span>Tôi đồng ý với <strong className="font-semibold text-[var(--hc-ink)]">Điều khoản</strong> và <strong className="font-semibold text-[var(--hc-ink)]">Chính sách bảo mật</strong>.</span>
+                <span>Tôi đồng ý với <Link to="/app/chinh-sach-bao-mat" className="font-semibold text-[var(--hc-primary)] underline">Chính sách quyền riêng tư</Link> của Hảo Cake.</span>
               </label>
               {errors.agree && <p id="m-agree-err" className="-mt-2 text-[13px] text-[var(--hc-danger)] auth-msg">{errors.agree}</p>}
             </>
@@ -455,29 +464,79 @@ function AuthScreen({ initial }) {
 /* ---------- Danh sách màn bên cạnh khung máy, chỉ hiện trên màn rộng ---------- */
 const SCREENS = [
   ["/app", "Trang chủ"],
+  ["/app/danh-muc", "Danh mục"],
   ["/app/san-pham/1", "Chi tiết sản phẩm"],
   ["/app/gio-hang", "Giỏ hàng"],
-  ["/app/thanh-cong", "Đặt hàng thành công"],
-  ["/app/dang-nhap", "Đăng nhập / Đăng ký"],
+  ["/app/thanh-toan", "Thanh toán"],
+  ["/app/tra-cuu-don", "Tra cứu đơn"],
+  ["/app/tai-khoan", "Đăng nhập / Tài khoản"],
 ];
 
+// Giỏ hàng lưu trong máy (cùng chỗ với web), mở lại app vẫn còn
+const CART_KEY = "hc-cart-v1";
+const readCart = () => { try { const v = JSON.parse(localStorage.getItem(CART_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } };
+
 export default function MobileApp({ path, standalone = false }) {
-  const [cart, setCart] = useState(CART);
+  const settings = useSettings();
+  const [cart, setCart] = useState(readCart);
+  useEffect(() => { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch { /* bỏ qua */ } }, [cart]);
   const count = cart.reduce((s, it) => s + it.qty, 0);
-  const onAdd = (p, size = "12cm", qty = 1) =>
+  const onAdd = (p, size, qty = 1) => {
+    if (!size) ({ item: p, size } = sizedItem(p, settings)); // bấm nhanh dấu +: cỡ mặc định
     setCart((c) => {
       const i = c.findIndex((x) => x.id === p.id && x.size === size);
       if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + qty } : x));
       return [...c, { ...p, size, qty }];
     });
+  };
 
-  let screen, current;
-  const m = path.match(/^\/app\/san-pham\/(\d+)/);
+  // Nút Back của Android: lùi một màn; đang ở trang chủ thì thoát app
+  useEffect(() => {
+    if (!standalone) return;
+    let off;
+    import("@capacitor/app").then(({ App }) => {
+      const h = App.addListener("backButton", () => {
+        const at = location.hash.replace(/^#/, "");
+        if (at && at !== "/" && at !== "/app" && history.length > 1) history.back();
+        else App.exitApp();
+      });
+      off = () => h.then((x) => x.remove());
+    }).catch(() => { /* chạy trên trình duyệt: không có plugin */ });
+    return () => off?.();
+  }, [standalone]);
+
+  // Bản app: đường dẫn của web (#/don-hang/…, #/thanh-toan…) cũng mở trong app, cùng chỗ với #/app/…
+  const sub = (path.replace(/^\/app(?=\/|$|\?)/, "") || "/");
+  const base = sub.split("?")[0];
+  const at = (r) => base === r || base.startsWith(r + "/");
+  const m = base.match(/^\/san-pham\/(\d+)/);
+  const o = base.match(/^\/don-hang\/([\w-]+)/);
+  const c = base.match(/^\/danh-muc(?:\/([\w-]+))?/);
+  const d = base.match(/^\/dip\/([\w-]+)/);
+  const q = base.match(/^\/tim-kiem\/(.+)/);
+  const web = (title, el, tab = -1, onBack) => <WebScreen key={base} title={title} tab={tab} count={count} onBack={onBack}>{el}</WebScreen>;
+
+  let screen, current = "/app" + (base === "/" ? "" : base);
   if (m) { screen = <DetailScreen key={m[1]} id={Number(m[1])} onAdd={onAdd} count={count} />; current = "/app/san-pham/1"; }
-  else if (path.startsWith("/app/gio-hang")) { screen = <CartScreen cart={cart} setCart={setCart} count={count} />; current = "/app/gio-hang"; }
-  else if (path.startsWith("/app/thanh-cong")) { screen = <SuccessScreen />; current = "/app/thanh-cong"; }
-  else if (path.startsWith("/app/dang-nhap") || path.startsWith("/app/dang-ky")) { screen = <AuthScreen initial={path.startsWith("/app/dang-ky") ? "register" : "login"} />; current = "/app/dang-nhap"; }
-  else { screen = <HomeScreen onAdd={onAdd} count={count} />; current = "/app"; }
+  else if (at("/gio-hang")) screen = <CartScreen cart={cart} setCart={setCart} count={count} />;
+  else if (at("/thanh-toan")) screen = web("Thanh toán", <CheckoutPage cart={cart} setCart={setCart} onDone={() => setCart([])} />);
+  else if (o) {
+    // Vừa đặt xong: quay lại thì về trang chủ (màn thanh toán lúc này đã trống giỏ)
+    const fresh = sessionStorage.getItem("hc-just-placed") === normCode(o[1]);
+    screen = web("Đơn hàng", <OrderPage key={o[1]} code={normCode(o[1])} />, 3, fresh ? () => go("/app") : undefined);
+  }
+  else if (at("/tra-cuu-don")) screen = web("Tra cứu đơn hàng", <LookupPage />, 3);
+  else if (c) { screen = web("Danh mục", <CategoryPage key={c[1] || "all"} slug={c[1]} onAdd={(p) => onAdd(p)} />, 1); current = "/app/danh-muc"; }
+  else if (d) screen = web("Bánh theo dịp", <CategoryPage key={"dip-" + d[1]} occasion={d[1]} onAdd={(p) => onAdd(p)} />, 1);
+  else if (q) screen = web("Tìm kiếm", <CategoryPage key={"q-" + q[1]} query={decodeURIComponent(q[1])} onAdd={(p) => onAdd(p)} />, 1);
+  else if (at("/dat-banh")) screen = web("Đặt bánh theo mẫu", <CustomOrderPage />);
+  else if (at("/lien-he")) screen = web("Liên hệ", <ContactPage />);
+  else if (at("/gioi-thieu")) screen = web("Giới thiệu", <AboutPage />);
+  else if (at("/chinh-sach-bao-mat")) screen = web("Quyền riêng tư", <PrivacyPage />);
+  else if (at("/xoa-tai-khoan")) screen = web("Xoá tài khoản", <DeleteAccountPage done={sub.includes("?xong")} />);
+  else if (at("/dang-nhap") || at("/dang-ky") || at("/tai-khoan") || at("/dat-lai-mat-khau")) {
+    screen = <AuthScreen initial={at("/dang-ky") ? "register" : "login"} count={count} />; current = "/app/tai-khoan";
+  } else { screen = <HomeScreen onAdd={onAdd} count={count} />; current = "/app"; }
 
   // Bản đóng gói lên store: tràn màn hình, chừa vùng tai thỏ và thanh home của máy thật
   if (standalone)

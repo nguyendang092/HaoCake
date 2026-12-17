@@ -38,7 +38,7 @@ export default function AccountPage() {
   return (
     <div className="wrap pt-8">
       <h1 className="sr-only">Tài khoản</h1>
-      <div className="grid lg:grid-cols-[400px_minmax(0,1fr)] gap-6 items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[400px_minmax(0,1fr)] gap-6 items-start">
         <section className="glass rounded-3xl p-5 sm:p-7 lg:sticky lg:top-24"><AccountCard key={me.user.id} user={me.user} /></section>
 
         <section className="min-w-0">

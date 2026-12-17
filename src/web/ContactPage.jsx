@@ -62,7 +62,7 @@ export default function ContactPage() {
         <InfoCard icon="calendar" title="Giờ mở cửa">{SHOP.hours}</InfoCard>
       </div>
 
-      <div className="grid lg:grid-cols-[1.1fr_1fr] gap-6 mt-6 items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1.1fr_1fr] gap-6 mt-6 items-start">
         <section className="glass rounded-3xl p-5 sm:p-6">
           <h2 className="text-[18px] font-bold text-[var(--hc-ink)] mb-4">Gửi lời nhắn</h2>
           {sent ? (

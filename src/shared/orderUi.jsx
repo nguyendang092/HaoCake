@@ -44,8 +44,8 @@ export function DateSlotPicker({ settings, cal, lead, day, slot, onDay, onSlot, 
   const row = useRef(null);
   const scroll = (d) => row.current?.scrollBy({ left: d * row.current.clientWidth * 0.8, behavior: "smooth" });
   return (
-    <div className="grid gap-4">
-      <div>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="min-w-0">
         <div className="flex items-center justify-between mb-2">
           <span id={idPrefix + "-day-label"} className="text-[14px] font-medium text-[var(--hc-ink)]">Ngày nhận</span>
           <span className="hidden sm:flex gap-1.5">
@@ -306,7 +306,7 @@ export function ReceiveInfo({ order }) {
 /* ---------- Khối form có số thứ tự (dùng chung cho thanh toán và đặt bánh theo mẫu) ---------- */
 export function Section({ n, title, children, aside }) {
   return (
-    <section className="glass rounded-3xl p-5 sm:p-6">
+    <section className="glass rounded-3xl p-5 sm:p-6 min-w-0">
       <div className="flex items-center justify-between gap-3 mb-5">
         <h2 className="flex items-center gap-3 text-[17px] font-bold text-[var(--hc-ink)]">
           <span className="w-8 h-8 rounded-full bg-[var(--hc-primary)] text-white grid place-items-center text-[14px] shrink-0">{n}</span>
@@ -314,7 +314,7 @@ export function Section({ n, title, children, aside }) {
         </h2>
         {aside}
       </div>
-      <div className="grid gap-5">{children}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5">{children}</div>
     </section>
   );
 }

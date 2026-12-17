@@ -274,6 +274,39 @@ export function AccountCard({ user }) {
         <Link to="/danh-muc" className="btn btn-soft btn-lg">Chọn bánh <Icon name="right" size={18} /></Link>
         <button type="button" onClick={out} disabled={!!busy} aria-busy={busy === "out"} className="btn btn-ghost btn-lg"><Icon name="logout" size={18} /><span>Đăng xuất</span></button>
       </div>
+      <DeleteAccount />
+    </div>
+  );
+}
+
+/* ---------- Xoá tài khoản: bấm hai lần, lần hai mới xoá thật ---------- */
+export function DeleteAccount() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const del = async () => {
+    setBusy(true); setErr("");
+    try { await account.deleteAccount(); go("/xoa-tai-khoan?xong"); }
+    catch (x) { setErr(x.message); setBusy(false); }
+  };
+  if (!open)
+    return (
+      <div className="mt-6 pt-4 border-t border-[var(--hc-line)] text-center">
+        <button type="button" onClick={() => setOpen(true)} className="h-10 px-2 text-[13px] font-semibold text-[var(--hc-muted)] hover:text-[var(--hc-danger)]">Xoá tài khoản</button>
+      </div>
+    );
+  return (
+    <div className="mt-6 rounded-2xl border border-[var(--hc-danger)]/30 bg-[var(--hc-danger-bg)] p-4 auth-msg" role="region" aria-label="Xoá tài khoản">
+      <h2 className="text-[15px] font-semibold text-[var(--hc-danger)] flex items-center gap-2"><Icon name="alert" size={18} />Xoá vĩnh viễn tài khoản?</h2>
+      <ul className="text-[13px] text-[var(--hc-ink)] mt-2 grid gap-1 list-disc pl-5">
+        <li>Tên, số điện thoại, email và mật khẩu đăng nhập bị xoá ngay, không khôi phục được.</li>
+        <li>Đơn đã đặt vẫn được tiệm lưu để giao bánh và đối soát. Bạn vẫn tra cứu được bằng mã đơn và số điện thoại.</li>
+      </ul>
+      {err && <p role="alert" className="text-[13px] text-[var(--hc-danger)] mt-2">{err}</p>}
+      <div className="grid grid-cols-2 gap-2 mt-3">
+        <button type="button" onClick={() => { setOpen(false); setErr(""); }} disabled={busy} className="btn btn-ghost bg-white h-11">Giữ lại</button>
+        <button type="button" onClick={del} disabled={busy} aria-busy={busy} className="btn h-11 bg-[var(--hc-danger)] text-white hover:brightness-95"><span>Xoá vĩnh viễn</span></button>
+      </div>
     </div>
   );
 }
@@ -516,7 +549,7 @@ export default function AuthPage({ initial = "login" }) {
                     aria-invalid={!!errors.agree} aria-describedby={errors.agree ? "auth-agree-err" : undefined}
                     className="mt-0.5 w-5 h-5 shrink-0 rounded accent-[#155bc4] cursor-pointer"
                   />
-                  <span>Tôi đồng ý với <strong className="font-semibold text-[var(--hc-ink)]">Điều khoản sử dụng</strong> và <strong className="font-semibold text-[var(--hc-ink)]">Chính sách bảo mật</strong> của Hảo Cake.</span>
+                  <span>Tôi đồng ý với <a href="#/chinh-sach-bao-mat" target="_blank" rel="noopener" className="font-semibold text-[var(--hc-primary)] ul-link">Chính sách quyền riêng tư</a> của Hảo Cake.</span>
                 </label>
                 {errors.agree && <p id="auth-agree-err" className="text-[13px] text-[var(--hc-danger)] flex items-start gap-1.5 auth-msg"><Icon name="x" size={14} strokeWidth={2.4} className="mt-0.5 shrink-0" />{errors.agree}</p>}
               </div>

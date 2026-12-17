@@ -24,7 +24,7 @@ export default function CartPage({ cart, setCart }) {
           <EmptyCart cta={<Link to="/" className="btn btn-primary mt-5">Xem các mẫu bánh</Link>} />
         </div>
       ) : (
-        <div className="grid lg:grid-cols-[1fr_380px] 2xl:grid-cols-[1fr_440px] gap-6 items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_380px] 2xl:grid-cols-[1fr_440px] gap-6 items-start">
           <div className="glass rounded-3xl px-4 sm:px-6">
             {cart.map((it, i) => (
               <div key={it.id + it.size} className="flex gap-4 py-5 border-b border-[var(--hc-line)] last:border-0">

@@ -83,7 +83,7 @@ export default function CategoryPage({ slug, occasion, query, onAdd }) {
         <p className="text-[15px] mt-1">{desc}</p>
       </header>
 
-      <div className="grid lg:grid-cols-[260px_1fr] 2xl:grid-cols-[290px_1fr] gap-6 2xl:gap-8 items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[260px_1fr] 2xl:grid-cols-[290px_1fr] gap-6 2xl:gap-8 items-start">
         {/* Bộ lọc: cột trái trên màn rộng */}
         <aside className="hidden lg:block glass rounded-3xl p-5 sticky top-24" aria-label="Bộ lọc">
           {CATEGORY_GROUPS.map(([g, gName]) => (

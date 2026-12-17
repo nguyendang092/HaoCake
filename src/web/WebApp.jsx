@@ -17,6 +17,7 @@ import AccountPage from "./AccountPage";
 import OrderPage, { LookupPage } from "./OrderPage";
 import AboutPage from "./AboutPage";
 import ContactPage from "./ContactPage";
+import { PrivacyPage, DeleteAccountPage } from "./PolicyPage";
 
 const NAV = [
   ["/", "Trang chủ"],
@@ -203,7 +204,13 @@ function Footer() {
         </div>
       </div>
       <div className="border-t border-[var(--hc-line)]">
-        <div className="wrap py-4 text-[13px]">© 2026 Hảo Cake. Bánh ngon chuẩn gu, yêu thương trao đủ.</div>
+        <div className="wrap py-4 text-[13px] flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <span>© 2026 Hảo Cake. Bánh ngon chuẩn gu, yêu thương trao đủ.</span>
+          <span className="flex gap-4">
+            <Link to="/chinh-sach-bao-mat" className="py-1.5 hover:text-[var(--hc-primary)]">Chính sách quyền riêng tư</Link>
+            <Link to="/xoa-tai-khoan" className="py-1.5 hover:text-[var(--hc-primary)]">Xoá tài khoản</Link>
+          </span>
+        </div>
       </div>
     </footer>
   );
@@ -270,6 +277,8 @@ export default function WebApp({ path }) {
   else if (path.startsWith("/dat-banh")) page = <CustomOrderPage />;
   else if (path.startsWith("/gioi-thieu")) page = <AboutPage />;
   else if (path.startsWith("/lien-he")) page = <ContactPage />;
+  else if (path.startsWith("/chinh-sach-bao-mat")) page = <PrivacyPage />;
+  else if (path.startsWith("/xoa-tai-khoan")) page = <DeleteAccountPage done={base.includes("?xong")} />;
   else page = <HomePage onAdd={addToCart} />;
 
   return (

@@ -136,8 +136,8 @@ export default function CheckoutPage({ cart, setCart, onDone }) {
       <h1 className="text-[28px] font-bold text-[var(--hc-ink)] mb-6">Thanh toán</h1>
       <div className="glass rounded-3xl p-5 mb-6"><Stepper step={1} /></div>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_460px] gap-6 items-start">
-        <div className="grid gap-5 min-w-0">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_460px] gap-6 items-start">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-5 min-w-0">
           <Section n={1} title="Người nhận"
             aside={!me.user && <Link to="/dang-nhap" className="text-[13px] font-semibold text-[var(--hc-primary)] ul-link py-1">Đăng nhập để điền nhanh</Link>}>
             <div className="grid sm:grid-cols-2 gap-4">

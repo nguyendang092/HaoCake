@@ -149,7 +149,7 @@ export default function OrderPage({ code }) {
         <div className="flex gap-2"><OrderBadge status={o.status} /><PayBadge status={o.payment_status} /></div>
       </header>
 
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <div className="grid gap-5 min-w-0">
           {needPay || o.payment_status === "claimed" ? <PaymentBox order={o} phone={phone} onChange={() => load(true)} /> : null}
           <section className="glass rounded-3xl p-5 sm:p-6">

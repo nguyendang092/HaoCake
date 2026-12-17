@@ -24,8 +24,11 @@ function vi(error) {
 }
 const fail = (error) => { const e = new Error(); Object.assign(e, vi(error)); e.message = e.msg; return e; };
 
-// Link trong email đưa khách về đúng trang này (cần thêm địa chỉ vào Supabase → Authentication → URL Configuration)
-const back = (route) => window.location.origin + window.location.pathname + "#" + route;
+// Link trong email đưa khách về đúng trang này (cần thêm địa chỉ vào Supabase → Authentication → URL Configuration).
+// Trong app điện thoại, trang chạy ở https://localhost nên link phải trỏ về web thật (VITE_SITE_URL).
+export const IS_APP = import.meta.env.VITE_TARGET === "app";
+const SITE = (import.meta.env.VITE_SITE_URL || "").replace(/\/+$/, "");
+const back = (route) => (IS_APP && SITE ? SITE + "/" : window.location.origin + window.location.pathname) + "#" + route;
 
 /* ---------- Trạng thái đăng nhập, dùng được trong mọi component ---------- */
 let state = { ready: !IS_REMOTE, user: null, recovery: false };
@@ -111,6 +114,19 @@ export const account = {
     if (error) throw fail(error);
   },
 
+  // Xoá hẳn tài khoản (Google Play bắt buộc có). Đơn đã đặt vẫn giữ để tiệm đối soát, chỉ bỏ liên kết với tài khoản.
+  async deleteAccount() {
+    if (!IS_REMOTE) { await wait(900); localStorage.removeItem(DEMO_KEY); emit({ user: null }); return; }
+    const { error } = await supabase.rpc("delete_my_account");
+    if (error) {
+      if (/function .*delete_my_account|could not find/i.test(error.message)) throw new Error("Tiệm chưa bật chức năng xoá tài khoản. Bạn gọi hoặc nhắn tiệm để được xoá nhé.");
+      if (/admin/i.test(error.message)) throw new Error("Tài khoản quản trị không xoá ở đây được.");
+      throw fail(error);
+    }
+    await supabase.auth.signOut({ scope: "local" });
+    emit({ user: null });
+  },
+
   async signOut() {
     if (!IS_REMOTE) { localStorage.removeItem(DEMO_KEY); emit({ user: null }); return; }
     await supabase.auth.signOut();
@@ -120,7 +136,7 @@ export const account = {
 // Nút Google chỉ hiện khi đã bật Google trong Supabase → Authentication → Providers
 let googleOn = null;
 export async function googleEnabled() {
-  if (!IS_REMOTE) return false;
+  if (!IS_REMOTE || IS_APP) return false; // Google chặn đăng nhập trong khung web của app
   if (googleOn !== null) return googleOn;
   try {
     const r = await fetch(import.meta.env.VITE_SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY } });

@@ -12,9 +12,10 @@
     "ios": "vite build --mode app && cap sync ios && cap open ios"
   },
   "dependencies": {
-    "@capacitor/android": "^9.2.0",
-    "@capacitor/core": "^9.2.0",
-    "@capacitor/ios": "^9.2.0",
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "@supabase/server": "^1.10.0",
     "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "^10.12.16",

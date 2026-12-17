@@ -369,3 +369,9 @@ html:not(.has-vt) .page-enter { animation: 620ms var(--hc-ease) both vt-in; }
 .rail-fade.is-on { opacity: 1; }
 .rail-fade-l { left: 0; background: linear-gradient(90deg, rgba(220,237,254,.9), rgba(220,237,254,0)); }
 .rail-fade-r { right: 0; background: linear-gradient(270deg, rgba(220,237,254,.9), rgba(220,237,254,0)); }
+
+/* ---------- Trang web nằm trong app (.app-web) ----------
+   Đầu màn của app đã có nút quay lại và tên màn: bỏ đường dẫn và tiêu đề trùng, bớt khoảng trên */
+.app-web .wrap { padding-top: 8px; }
+.app-web nav[aria-label="Đường dẫn"] { display: none; }
+.app-web .wrap > h1:first-child { display: none; }

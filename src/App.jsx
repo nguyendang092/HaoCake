@@ -41,7 +41,7 @@ const IS_APP = import.meta.env.VITE_TARGET === "app";
 export default function App() {
   const path = useRoute();
   useCatalog(); // dữ liệu bánh đổi (tải xong, admin vừa sửa) thì vẽ lại
-  if (IS_APP) return <MobileApp path={path.startsWith("/app") ? path : "/app"} standalone />;
+  if (IS_APP) return <MobileApp path={path} standalone />;
   let page;
   if (path.startsWith("/app")) page = <MobileApp path={path} />;
   else if (path.startsWith("/admin")) page = <AdminApp path={path} />;
@@ -50,7 +50,8 @@ export default function App() {
   return (
     <>
       {page}
-      <PreviewSwitcher path={path} />
+      {/* Chỉ hiện khi chạy thử trên máy (npm run dev), không lên web thật */}
+      {import.meta.env.DEV && <PreviewSwitcher path={path} />}
     </>
   );
 }
